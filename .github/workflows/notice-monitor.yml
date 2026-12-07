@@ -1,0 +1,48 @@
+name: Lostark Notice Monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *" # 5분마다 (GitHub 최소 간격, 부하 시 지연될 수 있음)
+  workflow_dispatch: # Actions 탭에서 수동 실행 가능
+
+# 실행이 겹치지 않게 한 번에 하나만
+concurrency:
+  group: notice-monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 이미 알린 공지 기록(seen.json)을 이전 실행에서 복원
+      - name: Restore seen.json
+        uses: actions/cache/restore@v4
+        with:
+          path: seen.json
+          key: seen-none
+          restore-keys: seen-
+
+      - name: Check notices
+        run: node monitor.js --once
+        env:
+          LOSTARK_API_KEY: ${{ secrets.LOSTARK_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          KEYWORDS: "사전,정기 점검 완료 안내"
+
+      # 기록이 바뀌었을 때만 새 캐시로 저장 (내용 해시가 키라서 같으면 건너뜀)
+      - name: Save seen.json
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: seen.json
+          key: seen-${{ hashFiles('seen.json') }}
