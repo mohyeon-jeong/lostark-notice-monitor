@@ -25,7 +25,9 @@ jobs:
           node-version: 20
 
       # 이미 알린 공지 기록(seen.json)을 이전 실행에서 복원
+      # key는 일부러 없는 값(seen-none)이라 항상 miss -> restore-keys 접두사로 가장 최근 캐시를 가져옴
       - name: Restore seen.json
+        id: restore
         uses: actions/cache/restore@v4
         with:
           path: seen.json
@@ -39,9 +41,15 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           KEYWORDS: "사전,정기 점검 완료 안내"
 
-      # 기록이 바뀌었을 때만 새 캐시로 저장 (내용 해시가 키라서 같으면 건너뜀)
+      # 기록 내용이 바뀌었을 때만 새 캐시로 저장
+      # - seen.json이 없으면(해시가 빈 값) 건너뜀
+      # - 복원한 캐시 key와 현재 내용 해시 key가 같으면(변경 없음) 건너뜀
+      #   (같은 key로 저장하면 "Unable to reserve cache" warning만 뜸)
       - name: Save seen.json
-        if: always()
+        if: >-
+          always() &&
+          hashFiles('seen.json') != '' &&
+          steps.restore.outputs.cache-matched-key != format('seen-{0}', hashFiles('seen.json'))
         uses: actions/cache/save@v4
         with:
           path: seen.json
