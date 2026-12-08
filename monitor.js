@@ -43,19 +43,26 @@ const log = (...a) => console.log(`[${new Date().toLocaleString("ko-KR")}]`, ...
 // ---- API ----
 async function fetchNotices(keyword) {
   const url = `${BASE_URL}/news/notices?searchText=${encodeURIComponent(keyword)}`;
+  // 일시 오류: 기다리면 풀리는 것. 실행 실패로 치지 않음
+  const temporary = (why) =>
+    Object.assign(new Error(`API 일시 불가(${why}), 다음 주기에 재시도`), { temporary: true });
+  const onNetworkError = (e) => {
+    throw temporary(e.name);
+  };
   const res = await fetch(url, {
     headers: { accept: "application/json", authorization: `bearer ${API_KEY}` },
-  });
+    signal: AbortSignal.timeout(30_000),
+  }).catch(onNetworkError);
   if (res.status === 401 || res.status === 403) {
     throw new Error(`인증 실패(${res.status}). API 키를 확인하세요.`);
   }
-  if (res.status === 429) {
-    throw new Error("요청 제한(429). 다음 주기에 다시 시도합니다.");
+  if ([429, 500, 502, 503, 504].includes(res.status)) {
+    throw temporary(res.status);
   }
   if (!res.ok) {
     throw new Error(`API 오류 ${res.status}`);
   }
-  const data = await res.json();
+  const data = JSON.parse(await res.text().catch(onNetworkError));
   return Array.isArray(data) ? data : [];
 }
 
@@ -129,6 +136,8 @@ async function safeCheck() {
   } catch (e) {
     log("오류:", e.message);
     if (e.message.startsWith("인증 실패")) process.exit(1);
+    // 1회 실행(Actions)은 일시 오류가 아니면 실패 처리. 계속 실행 모드는 다음 주기 재시도
+    if (ONCE && !e.temporary) process.exitCode = 1;
   }
 }
 
