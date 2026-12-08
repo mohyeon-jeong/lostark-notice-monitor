@@ -2,7 +2,7 @@ name: Lostark Notice Monitor
 
 on:
   schedule:
-    - cron: "*/5 * * * *" # 5분마다 (GitHub 최소 간격, 부하 시 지연될 수 있음)
+    - cron: "2-59/5 * * * *" # 5분마다, 정각 혼잡 시간 피해서 (GitHub 최소 간격, 부하 시 지연될 수 있음)
   workflow_dispatch: # Actions 탭에서 수동 실행 가능
 
 # 실행이 겹치지 않게 한 번에 하나만
