@@ -34,12 +34,24 @@ jobs:
           key: seen-none
           restore-keys: seen-
 
+      # 워독스 기록. key 접두사가 seen- 이면 위 로아 restore-keys에 걸리므로 wardogs-seen- 사용
+      - name: Restore seen-wardogs.json
+        id: restore-wardogs
+        uses: actions/cache/restore@v4
+        with:
+          path: seen-wardogs.json
+          key: wardogs-seen-none
+          restore-keys: wardogs-seen-
+
       - name: Check notices
         run: node monitor.js --once
         env:
           LOSTARK_API_KEY: ${{ secrets.LOSTARK_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           KEYWORDS: "사전,정기 점검 완료 안내"
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          DISCORD_WEBHOOK_URL_WARDOGS: ${{ secrets.DISCORD_WEBHOOK_URL_WARDOGS }}
+          WARDOGS_KEYWORDS: "patch,season,maintenance,update,hotfix"
 
       # 기록 내용이 바뀌었을 때만 새 캐시로 저장
       # - seen.json이 없으면(해시가 빈 값) 건너뜀
@@ -54,3 +66,13 @@ jobs:
         with:
           path: seen.json
           key: seen-${{ hashFiles('seen.json') }}
+
+      - name: Save seen-wardogs.json
+        if: >-
+          always() &&
+          hashFiles('seen-wardogs.json') != '' &&
+          steps.restore-wardogs.outputs.cache-matched-key != format('wardogs-seen-{0}', hashFiles('seen-wardogs.json'))
+        uses: actions/cache/save@v4
+        with:
+          path: seen-wardogs.json
+          key: wardogs-seen-${{ hashFiles('seen-wardogs.json') }}

@@ -2,6 +2,8 @@
 
 5분마다 공지사항을 확인해서, 제목에 키워드가 들어간 새 공지가 올라오면 디스코드 웹훅으로 링크를 보냅니다.
 
+WARDOGS(스팀 공식 공지)도 함께 확인해서, 한국어로 번역(DeepL)해 전용 채널로 보냅니다. 긴 패치노트는 앞부분만 번역하고 원문 링크를 붙입니다.
+
 ## 설정 순서
 
 1. **GitHub에서 새 저장소 만들기 (Public 권장)**
@@ -25,6 +27,8 @@
    저장소 → Settings → Secrets and variables → Actions → New repository secret
    - `LOSTARK_API_KEY` : 로스트아크 API 키 (bearer 는 붙이지 않음)
    - `DISCORD_WEBHOOK_URL` : 디스코드 웹훅 주소
+   - `DEEPL_API_KEY` : DeepL API 키 (WARDOGS 번역용)
+   - `DISCORD_WEBHOOK_URL_WARDOGS` : WARDOGS 채널 웹훅 주소
 
 4. **첫 실행**
    저장소 → Actions 탭 → "Lostark Notice Monitor" → Run workflow
@@ -32,7 +36,7 @@
    - 이후 5분마다 자동으로 실행됩니다.
 
 ## 키워드 바꾸기
-`.github/workflows/notice-monitor.yml` 의 `KEYWORDS` 값을 수정하세요. (쉼표로 구분)
+`.github/workflows/notice-monitor.yml` 의 `KEYWORDS`(로아), `WARDOGS_KEYWORDS` 값을 수정하세요. (쉼표로 구분)
 
 ## 알아둘 점
 - GitHub 스케줄 실행은 부하가 크면 몇 분~수십 분 늦어질 수 있습니다.
