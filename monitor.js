@@ -62,6 +62,8 @@ async function fetchLostark(keywords) {
       if (!n.Title) continue;
       // 서버 검색 결과를 믿지 않고 제목에 키워드가 실제로 있는지 다시 확인
       if (!keywords.some((k) => n.Title.includes(k))) continue;
+      // 최근 2일 공지만. Date는 시간대 없는 KST라 +09:00을 붙임 (Actions는 UTC)
+      if (Date.now() - Date.parse(`${n.Date}+09:00`) > 2 * 24 * 60 * 60 * 1000) continue;
       const id = n.Link || `${n.Title}|${n.Date}`;
       found.set(id, { id, title: n.Title, link: n.Link, date: n.Date, body: "", type: n.Type });
     }
