@@ -48,7 +48,7 @@ jobs:
         env:
           LOSTARK_API_KEY: ${{ secrets.LOSTARK_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          KEYWORDS: "사전,정기 점검 완료 안내"
+          KEYWORDS: "사전,점검 완료 안내,업데이트 내역 안내"
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
           DISCORD_WEBHOOK_URL_WARDOGS: ${{ secrets.DISCORD_WEBHOOK_URL_WARDOGS }}
           WARDOGS_KEYWORDS: "patch,season,maintenance,update,hotfix"
